@@ -1,0 +1,22 @@
+# Cloud Security Assessment Agent - Helm Chart
+# This Helm chart provides advanced deployment management with templating
+
+apiVersion: v2
+name: cloud-security-assessment
+description: AI-powered cloud security vulnerability detection and remediation platform
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - security
+  - cloud
+  - ai
+  - vulnerability
+  - assessment
+home: https://github.com/your-org/cloud-security-assessment
+sources:
+  - https://github.com/your-org/cloud-security-assessment
+maintainers:
+  - name: Cloud Security Team
+    email: security-team@company.com
+dependencies: []

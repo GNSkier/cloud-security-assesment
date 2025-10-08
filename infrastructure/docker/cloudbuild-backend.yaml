@@ -1,0 +1,19 @@
+steps:
+  # Build the backend Docker image
+  - name: 'gcr.io/cloud-builders/docker'
+    args: [
+      'build',
+      '-f', 'infrastructure/docker/Dockerfile.backend-optimized',
+      '-t', 'us-central1-docker.pkg.dev/$PROJECT_ID/cloud-security-images/backend:latest',
+      '.'
+    ]
+
+  # Push the image to Artifact Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    args: [
+      'push',
+      'us-central1-docker.pkg.dev/$PROJECT_ID/cloud-security-images/backend:latest'
+    ]
+
+images:
+  - 'us-central1-docker.pkg.dev/$PROJECT_ID/cloud-security-images/backend:latest'

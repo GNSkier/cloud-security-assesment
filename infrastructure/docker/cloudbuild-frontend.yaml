@@ -1,0 +1,20 @@
+steps:
+  # Build the frontend Docker image
+  - name: 'gcr.io/cloud-builders/docker'
+    args: [
+      'build',
+      '-f', 'infrastructure/docker/Dockerfile.frontend-optimized',
+      '--build-arg', 'REACT_APP_API_URL=https://cloud-security-backend-720994977357.us-central1.run.app/api/v1',
+      '-t', 'us-central1-docker.pkg.dev/$PROJECT_ID/cloud-security-images/frontend:latest',
+      '.'
+    ]
+
+  # Push the image to Artifact Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    args: [
+      'push',
+      'us-central1-docker.pkg.dev/$PROJECT_ID/cloud-security-images/frontend:latest'
+    ]
+
+images:
+  - 'us-central1-docker.pkg.dev/$PROJECT_ID/cloud-security-images/frontend:latest'

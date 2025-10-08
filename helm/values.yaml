@@ -1,0 +1,262 @@
+# Default values for cloud-security-assessment
+# This is a YAML-formatted file.
+
+# Global configuration
+global:
+  imageRegistry: ""
+  imagePullSecrets: []
+  storageClass: ""
+
+# Image configuration
+image:
+  registry: docker.io
+  pullPolicy: IfNotPresent
+  tag: "latest"
+
+# Backend configuration
+backend:
+  image:
+    repository: cloud-security-backend
+    tag: ""
+    pullPolicy: IfNotPresent
+  
+  replicaCount: 2
+  
+  service:
+    type: ClusterIP
+    port: 8000
+  
+  resources:
+    limits:
+      cpu: 500m
+      memory: 1Gi
+    requests:
+      cpu: 250m
+      memory: 512Mi
+  
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
+  
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+# Frontend configuration
+frontend:
+  image:
+    repository: cloud-security-frontend
+    tag: ""
+    pullPolicy: IfNotPresent
+  
+  replicaCount: 2
+  
+  service:
+    type: ClusterIP
+    port: 3000
+  
+  resources:
+    limits:
+      cpu: 200m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 256Mi
+  
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 5
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
+  
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+# Airflow configuration
+airflow:
+  image:
+    repository: cloud-security-airflow
+    tag: ""
+    pullPolicy: IfNotPresent
+  
+  replicaCount: 1
+  
+  service:
+    type: ClusterIP
+    port: 8080
+  
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 2Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+  
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+# PostgreSQL configuration
+postgresql:
+  enabled: true
+  image:
+    repository: postgres
+    tag: "15"
+    pullPolicy: IfNotPresent
+  
+  auth:
+    postgresPassword: "changeme"
+    username: "cloud_security_user"
+    password: "changeme"
+    database: "cloud_security_db"
+  
+  primary:
+    persistence:
+      enabled: true
+      size: 20Gi
+      storageClass: ""
+  
+  resources:
+    limits:
+      cpu: 500m
+      memory: 1Gi
+    requests:
+      cpu: 250m
+      memory: 512Mi
+
+# Redis configuration
+redis:
+  enabled: true
+  image:
+    repository: redis
+    tag: "7-alpine"
+    pullPolicy: IfNotPresent
+  
+  auth:
+    enabled: false
+  
+  master:
+    persistence:
+      enabled: false
+  
+  resources:
+    limits:
+      cpu: 200m
+      memory: 256Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
+# Ingress configuration
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+  hosts:
+    - host: cloud-security.local
+      paths:
+        - path: /
+          pathType: Prefix
+        - path: /api
+          pathType: Prefix
+        - path: /airflow
+          pathType: Prefix
+  tls: []
+
+# Service configuration
+service:
+  type: ClusterIP
+  ports:
+    backend: 8000
+    frontend: 3000
+    airflow: 8080
+
+# Security configuration
+security:
+  networkPolicy:
+    enabled: true
+  
+  podSecurityPolicy:
+    enabled: false
+
+# Application configuration
+app:
+  # Database configuration
+  database:
+    url: "postgresql://cloud_security_user:password@postgres-service:5432/cloud_security_db"
+  
+  # Redis configuration
+  redis:
+    url: "redis://redis-service:6379"
+  
+  # Application settings
+  secretKey: "your-secret-key-change-in-production"
+  debug: false
+  apiHost: "0.0.0.0"
+  apiPort: 8000
+  
+  # Airflow settings
+  airflow:
+    home: "/opt/airflow"
+    executor: "LocalExecutor"
+    loadExamples: false
+    exposeConfig: true
+
+# Secrets configuration
+secrets:
+  # Cloud provider credentials
+  gcp:
+    projectId: ""
+    organizationId: ""
+  
+  aws:
+    accessKeyId: ""
+    secretAccessKey: ""
+  
+  databricks:
+    host: ""
+    token: ""
+  
+  # AI Integration
+  gemini:
+    apiKey: ""
+
+# Monitoring configuration
+monitoring:
+  enabled: false
+  serviceMonitor:
+    enabled: false
+    interval: 30s
+    scrapeTimeout: 10s
+
+# Logging configuration
+logging:
+  level: "INFO"
+  format: "json"
+
+# Health checks
+healthCheck:
+  enabled: true
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+# Resource quotas
+resourceQuotas:
+  enabled: false
+  limits:
+    cpu: "4"
+    memory: "8Gi"
+    persistentvolumeclaims: "10"
+  requests:
+    cpu: "2"
+    memory: "4Gi"
